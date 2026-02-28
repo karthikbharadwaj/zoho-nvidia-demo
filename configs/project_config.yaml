@@ -1,0 +1,122 @@
+project:
+  name: "Zoho-NVIDIA Nemotron Multilingual Support"
+  version: "1.0.0"
+  description: "Multilingual customer support powered by NVIDIA Nemotron-3 30B via NeMo"
+
+dataset:
+  total_customers: 100000
+  languages:
+    - code: "hi"
+      name: "Hindi"
+      script: "Devanagari"
+      weight: 0.35
+    - code: "ta"
+      name: "Tamil"
+      script: "Tamil"
+      weight: 0.12
+    - code: "te"
+      name: "Telugu"
+      script: "Telugu"
+      weight: 0.10
+    - code: "bn"
+      name: "Bengali"
+      script: "Bengali"
+      weight: 0.10
+    - code: "mr"
+      name: "Marathi"
+      script: "Devanagari"
+      weight: 0.08
+    - code: "kn"
+      name: "Kannada"
+      script: "Kannada"
+      weight: 0.07
+    - code: "gu"
+      name: "Gujarati"
+      script: "Gujarati"
+      weight: 0.07
+    - code: "pa"
+      name: "Punjabi"
+      script: "Gurmukhi"
+      weight: 0.06
+    - code: "ml"
+      name: "Malayalam"
+      script: "Malayalam"
+      weight: 0.05
+  email_threads_per_customer:
+    min: 1
+    max: 8
+  products:
+    - "Zoho CRM"
+    - "Zoho Books"
+    - "Zoho Mail"
+    - "Zoho Projects"
+    - "Zoho Desk"
+    - "Zoho Analytics"
+    - "Zoho People"
+    - "Zoho Invoice"
+  issue_categories:
+    - "billing"
+    - "technical_support"
+    - "feature_request"
+    - "account_access"
+    - "integration"
+    - "performance"
+    - "data_migration"
+    - "onboarding"
+  sentiment_distribution:
+    positive: 0.25
+    neutral: 0.45
+    negative: 0.30
+
+model:
+  primary:
+    name: "nvidia/nemotron-3-8b-chat-4k-rlhf"
+    display_name: "Nemotron-3 30B"
+    endpoint: "https://integrate.api.nvidia.com/v1"
+    context_length: 4096
+    temperature: 0.7
+    top_p: 0.95
+  comparison_models:
+    - name: "meta/llama-3.1-8b-instruct"
+      display_name: "Llama 3.1 8B"
+    - name: "mistralai/mistral-7b-instruct-v0.3"
+      display_name: "Mistral 7B v0.3"
+    - name: "google/gemma-7b"
+      display_name: "Gemma 7B"
+    - name: "microsoft/phi-3-mini-4k-instruct"
+      display_name: "Phi-3 Mini"
+
+nemo:
+  framework_version: "2.0.0"
+  triton_server:
+    host: "localhost"
+    grpc_port: 8001
+    http_port: 8000
+  guardrails:
+    enabled: true
+    config_path: "configs/nemo_guardrails.yaml"
+  llm_config:
+    model_type: "trtllm"
+    max_batch_size: 8
+    max_input_tokens: 2048
+    max_output_tokens: 512
+
+benchmark:
+  metrics:
+    - "bleu"
+    - "rouge_l"
+    - "bert_score"
+    - "latency_p50"
+    - "latency_p95"
+    - "throughput_rps"
+    - "accuracy"
+    - "language_detection_accuracy"
+    - "sentiment_accuracy"
+  num_eval_samples: 500
+  warmup_runs: 10
+
+api:
+  host: "0.0.0.0"
+  port: 8080
+  workers: 4
+  rate_limit: 100

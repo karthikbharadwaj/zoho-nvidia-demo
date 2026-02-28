@@ -1,0 +1,47 @@
+models:
+  - type: main
+    engine: nim
+    model: nvidia/nemotron-3-8b-chat-4k-rlhf
+    parameters:
+      temperature: 0.3
+      max_tokens: 512
+
+instructions:
+  - type: general
+    content: |
+      You are a Zoho customer support assistant specializing in multilingual support.
+      You help customers across India in their preferred regional language.
+      Always respond in the same language the customer used.
+      Be empathetic, professional, and solution-focused.
+      Never share customer PII or internal system details.
+      Escalate billing disputes above ₹10,000 to human agents.
+
+rails:
+  input:
+    flows:
+      - detect language
+      - check for profanity
+      - check for pii exposure
+
+  output:
+    flows:
+      - ensure language consistency
+      - check response completeness
+      - validate no pii leakage
+
+define flow detect language
+  """Identify the language of the customer message"""
+  user ...
+  $detected_lang = execute detect_language(text=$user_message)
+  $response_lang = $detected_lang
+
+define flow check for profanity
+  """Block abusive content"""
+  user ...
+  $has_profanity = execute check_profanity(text=$user_message)
+  if $has_profanity
+    bot express concern about language
+    stop
+
+define bot express concern about language
+  "हम आपकी मदद करना चाहते हैं। कृपया विनम्र भाषा का उपयोग करें। / We want to help you. Please use polite language."

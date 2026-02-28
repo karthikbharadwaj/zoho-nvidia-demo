@@ -1,0 +1,16 @@
+openai>=1.30.0
+faiss-cpu>=1.7.4
+numpy>=1.26.0
+pandas>=2.1.0
+langdetect>=1.0.9
+pyyaml>=6.0
+tqdm>=4.66.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+nemoguardrails>=0.9.0
+rich>=13.7.0
+ipywidgets>=8.1.0
+requests>=2.31.0
+notebook>=7.0.0
+jupyterlab>=4.0.0
+tqdm>=4.66.0
